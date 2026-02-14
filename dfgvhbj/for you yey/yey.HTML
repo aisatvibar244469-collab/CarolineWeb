@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coraline Portal</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: url("../image/coraline-1-jpg.avif") no-repeat center center/cover;
+}
+
+/* Fog overlay */
+.fog {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, transparent, rgba(0,0,0,0.7));
+  animation: fogMove 10s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes fogMove {
+  from { opacity: 0.4; }
+  to { opacity: 0.7; }
+}
+
+/* Main card */
+.container {
+  background: rgba(0,0,0,0.55);
+  padding: 30px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  max-width: 420px;
+  width: 90%;
+  position: relative;
+  z-index: 10;
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+.container.hide {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+
+img {
+  width: 200px;
+  border-radius: 15px;
+  margin: 10px 0;
+}
+
+.buttons {
+  position: relative;
+  height: 80px;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#yesBtn { background: #22c55e; color: white; }
+#noBtn {
+  background: #ef4444;
+  color: white;
+  position: absolute;
+}
+
+#noBtn.hide {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+#message { margin-top: 10px; }
+
+/* Portal animation */
+.portal {
+  position: fixed;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7c3aed, black);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.portal.open {
+  animation: portalOpen 2s forwards;
+}
+
+@keyframes portalOpen {
+  to {
+    width: 200vw;
+    height: 200vh;
+  }
+}
+
+/* After world */
+.after-world {
+  background: url("../image/coraline-1-jpg.avif") no-repeat center center/cover !important;
+}
+
+.welcome-text {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 42px;
+  font-weight: bold;
+  text-align: center;
+  text-shadow: 0 0 25px black;
+  opacity: 0;
+  z-index: 20;
+  transition: opacity 1.5s ease;
+  pointer-events: none;
+}
+
+.welcome-text.show {
+  opacity: 1;
+}
+
+/* NPC */
+.npc {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 120px;
+  cursor: pointer;
+  z-index: 15;
+}
+
+.chatbox {
+  position: fixed;
+  bottom: 160px;
+  right: 20px;
+  background: rgba(0,0,0,0.8);
+  padding: 15px;
+  border-radius: 15px;
+  max-width: 250px;
+  display: none;
+  z-index: 15;
+}
+</style>
+</head>
+
+<body>
+
+<div class="fog"></div>
+
+<div class="container">
+  <h1>Enter Coraline's World? ✨</h1>
+  <img src="../image/1-removebg-preview.png">
+
+  <div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+
+  <p id="message"></p>
+</div>
+
+<div class="portal" id="portal"></div>
+
+<div class="welcome-text" id="welcomeText">
+  Welcome to my world, Caroline.
+</div>
+
+<audio loop autoplay>
+  <source src="../image/Dark Walk.mp3" type="audio/mpeg">
+</audio>
+
+<img src="../image/download-removebg-preview.png" class="npc" id="npc">
+<div class="chatbox" id="chatbox"></div>
+
+<script>
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const message = document.getElementById("message");
+const portal = document.getElementById("portal");
+const npc = document.getElementById("npc");
+const chatbox = document.getElementById("chatbox");
+
+let yesSize = 1;
+let noClickCount = 0;
+
+const funnyMessages = [
+  "You can't escape 😈",
+  "The Other Mother is watching",
+  "Wrong choice...",
+  "Try again mortal",
+  "The door is sealed"
+];
+
+noBtn.onclick = () => {
+  noClickCount++;
+
+  message.textContent =
+    funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+
+  yesSize += 0.2;
+  yesBtn.style.transform = `scale(${yesSize})`;
+  noBtn.style.transform = `scale(${1 / yesSize})`;
+
+  noBtn.style.left = Math.random() * (window.innerWidth - 120) + "px";
+  noBtn.style.top = Math.random() * (window.innerHeight - 80) + "px";
+
+  if (noClickCount >= 3) {
+    noBtn.classList.add("hide");
+
+    setTimeout(() => {
+      noBtn.style.display = "none";
+      message.textContent = "There was never a real choice 😌";
+    }, 600);
+  }
+};
+
+yesBtn.onclick = () => {
+  confetti({ particleCount: 200, spread: 100 });
+  portal.classList.add("open");
+  document.querySelector(".container").classList.add("hide");
+
+  setTimeout(() => {
+    document.body.classList.add("after-world");
+    document.getElementById("welcomeText").classList.add("show");
+  }, 1800);
+};
+
+const npcLines = [
+  "Hello traveler...",
+  "This world is not what it seems.",
+  "Buttons hide secrets.",
+  "Choose wisely.",
+  "I am watching you."
+];
+
+npc.onclick = () => {
+  const line = npcLines[Math.floor(Math.random() * npcLines.length)];
+  chatbox.textContent = line;
+  chatbox.style.display = "block";
+
+  setTimeout(() => {
+    chatbox.style.display = "none";
+  }, 3000);
+};
+</script>
+
+</body>
+</html>
